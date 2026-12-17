@@ -1,0 +1,39 @@
+name: Build Release APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and unzip project
+        run: |
+          curl -fL "https://www.google.com/search?q=https://drive.usercontent.google.com/download%3Fid%3D1-0SkeTCGsyMoJCo9dGA5rqahrHflYYrD%26export%3Ddownload%26confirm%3Dt" -o /tmp/project.zip
+          unzip -o /tmp/project.zip -d /tmp/mise
+          DIR=$(dirname "$(find /tmp/mise -name settings.gradle.kts | head -n 1)")
+          echo "PROJ=$DIR" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Sign and build Release APK
+        working-directory: ${{ env.PROJ }}
+        env:
+          KEYSTORE_PASSWORD: miseandcode-release
+          KEY_ALIAS: miseandcode
+          KEY_PASSWORD: miseandcode-release
+        run: |
+          keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=MiseAndCode,O=Personal,C=US"
+          export KEYSTORE_PATH="$PWD/release.jks"
+          gradle assembleRelease --stacktrace
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.1
+          name: Mise & Code v1.0.1
+          files: ${{ env.PROJ }}/app/build/outputs/apk/release/app-release.apk
