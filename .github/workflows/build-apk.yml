@@ -11,7 +11,10 @@ jobs:
     steps:
       - name: Download and unzip project
         run: |
-          curl -fL "https://www.google.com/search?q=https://drive.usercontent.google.com/download%3Fid%3D1-0SkeTCGsyMoJCo9dGA5rqahrHflYYrD%26export%3Ddownload%26confirm%3Dt" -o /tmp/project.zip
+          PROTO=https
+          HOST=drive.usercontent.google.com
+          FILE=1-0SkeTCGsyMoJCo9dGA5rqahrHflYYrD
+          curl -fL "${PROTO}://${HOST}/download?id=${FILE}&export=download&confirm=t" -o /tmp/project.zip
           unzip -o /tmp/project.zip -d /tmp/mise
           DIR=$(dirname "$(find /tmp/mise -name settings.gradle.kts | head -n 1)")
           echo "PROJ=$DIR" >> "$GITHUB_ENV"
